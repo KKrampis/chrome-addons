@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vimnav options</title>
+<link rel="stylesheet" href="page.css">
+<style>
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 96px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-top: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  label.field { display: block; font-weight: 600; font-size: 13px; }
+  label.field span { display: block; margin-bottom: 4px; }
+  .check { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; margin-top: 22px; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--border);
+    padding: 12px 16px; display: flex; justify-content: center; gap: 10px; align-items: center; }
+  #status { color: var(--ok); min-width: 80px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 14px 0 4px; }
+  td { padding: 4px 8px 4px 0; border-top: 1px solid var(--border); vertical-align: top; }
+  td code { color: var(--accent); }
+  .table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Vimnav</h1>
+  <p class="hint">Vim-style keyboard control for Chrome. Press <kbd>?</kbd> on any page for the shortcut list.</p>
+
+  <section class="card">
+    <h2>General</h2>
+    <div class="grid">
+      <label class="field"><span>Scroll step (px)</span><input type="number" id="scrollStep" min="10" max="1000"></label>
+      <label class="field"><span>Link hint characters</span><input type="text" id="hintChars"></label>
+      <label class="check"><input type="checkbox" id="smoothScroll"> Smooth scrolling</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Search</h2>
+    <p class="hint">Default engine for the omnibar. <code>%s</code> is replaced by the query.</p>
+    <input type="text" id="searchEngine">
+    <p class="hint" style="margin-top:14px">Keywords: one per line as <code>key: url name</code>. Type <code>w cats</code> in the omnibar to search Wikipedia.</p>
+    <textarea id="searchKeywords"></textarea>
+  </section>
+
+  <section class="card">
+    <h2>Excluded sites</h2>
+    <p class="hint">One rule per line: <code>url-pattern [keys]</code>. <code>*</code> matches anything. With no keys, Vimnav is off on that site; with keys (e.g. <code>*://mail.google.com/* jk</code>) only those keys are passed to the page.</p>
+    <textarea id="excludedUrls"></textarea>
+  </section>
+
+  <section class="card">
+    <h2>Custom key mappings</h2>
+    <p class="hint">One per line: <code>map &lt;keys&gt; &lt;command&gt;</code>, <code>unmap &lt;keys&gt;</code> or <code>unmapAll</code>. Modifiers: <code>&lt;c-x&gt;</code> Ctrl, <code>&lt;a-x&gt;</code> Alt, <code>&lt;m-x&gt;</code> Meta. Lines starting with <code>#</code> are comments.</p>
+    <textarea id="mappings" placeholder="map w closeTab&#10;unmap x"></textarea>
+  </section>
+
+  <section class="card">
+    <h2>Commands</h2>
+    <p class="hint">Default keys. Prefix most commands with a number to repeat them (e.g. <kbd>5</kbd><kbd>j</kbd>).</p>
+    <div class="table-wrap"><table id="commands"></table></div>
+  </section>
+</main>
+<div class="bar">
+  <span id="status"></span>
+  <button id="reset">Restore defaults</button>
+  <button id="save" class="primary">Save</button>
+</div>
+<script src="commands.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
