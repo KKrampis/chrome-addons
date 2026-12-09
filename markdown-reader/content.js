@@ -122,6 +122,7 @@ async function render() {
 
   // Apply theme tokens to the root element (the manifest-injected CSS reads these)
   const root = document.documentElement;
+  root.classList.add('mdr-active');
   root.dataset.theme = theme;
   root.dataset.font  = font;
   root.style.fontSize = fontSize + 'px';
