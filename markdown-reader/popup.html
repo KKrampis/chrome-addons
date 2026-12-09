@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Markdown Reader</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+<header>
+  <span class="logo">M↓</span>
+  <span class="title">Markdown Reader</span>
+</header>
+
+<div class="section">
+  <label class="field-label">Theme</label>
+  <div class="btn-group" id="themeGroup">
+    <button class="opt" data-val="light">Light</button>
+    <button class="opt" data-val="dark">Dark</button>
+    <button class="opt" data-val="sepia">Sepia</button>
+  </div>
+</div>
+
+<div class="section">
+  <label class="field-label">Font</label>
+  <div class="btn-group" id="fontGroup">
+    <button class="opt" data-val="sans">Sans</button>
+    <button class="opt" data-val="serif">Serif</button>
+    <button class="opt" data-val="mono">Mono</button>
+  </div>
+</div>
+
+<div class="section">
+  <div class="size-row">
+    <label class="field-label">Font size</label>
+    <span id="sizeVal" class="size-num">16</span>
+  </div>
+  <input type="range" id="fontSize" min="13" max="22" step="1" value="16">
+</div>
+
+<div class="tip">
+  Open any <code>.md</code> file in Chrome to render it.<br>
+  For local files, enable <em>Allow access to file URLs</em> in <code>chrome://extensions</code>.
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
