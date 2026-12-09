@@ -55,17 +55,22 @@ function highlight(code) {
 function buildRenderer() {
   const renderer = new marked.Renderer();
 
-  renderer.code = ({ text, lang }) => {
+  // marked v9.1.6 uses the classic (pre-v10) signature: renderer methods receive
+  // individual string arguments, not a token object.
+  // codespan(text)       — text is already HTML-escaped by marked
+  // link(href, title, text) — text is already-rendered HTML
+  // code(code, lang, escaped) — code is raw, lang is the language hint
+
+  renderer.code = (code, lang) => {
     const language = (lang || '').toLowerCase().split(/[ \t]/)[0];
-    const inner = highlight(text);
+    const inner = highlight(code);
     const label = language ? `<span class="code-lang">${escHtml(language)}</span>` : '';
     return `<div class="code-block">${label}<pre><code>${inner}</code></pre></div>`;
   };
 
-  renderer.codespan = ({ text }) => `<code>${escHtml(text)}</code>`;
+  renderer.codespan = (text) => `<code>${text}</code>`;
 
-  renderer.link = ({ href, title, tokens }) => {
-    const text = tokens.map(t => t.raw || t.text || '').join('');
+  renderer.link = (href, title, text) => {
     const titleAttr = title ? ` title="${escHtml(title)}"` : '';
     const isExt = /^https?:/.test(href || '');
     return `<a href="${href || ''}"${titleAttr}${isExt ? ' rel="noopener noreferrer" target="_blank"' : ''}>${text}</a>`;
