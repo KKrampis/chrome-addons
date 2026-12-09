@@ -150,12 +150,14 @@ async function render() {
 
   // Wire up controls from the content-script context (has chrome.storage access)
   const themes = ['light', 'dark', 'sepia'];
-  let ti = themes.indexOf(theme);
+  const themeBtn = document.getElementById('mdr-theme-btn');
+  themeBtn.dataset.ti = String(Math.max(0, themes.indexOf(theme)));
 
-  document.getElementById('mdr-theme-btn').addEventListener('click', () => {
-    ti = (ti + 1) % themes.length;
-    root.dataset.theme = themes[ti];
-    chrome.storage.sync.set({ theme: themes[ti] });
+  themeBtn.addEventListener('click', () => {
+    const next = (Number(themeBtn.dataset.ti) + 1) % themes.length;
+    themeBtn.dataset.ti = String(next);
+    root.dataset.theme = themes[next];
+    chrome.storage.sync.set({ theme: themes[next] });
   });
 
   const toc = document.getElementById('mdr-toc');
@@ -180,6 +182,25 @@ async function render() {
     });
   });
 }
+
+// ── Live settings updates from popup ──────────────────────────────────────
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'sync') return;
+  const root = document.documentElement;
+  if (changes.theme)    root.dataset.theme      = changes.theme.newValue;
+  if (changes.font)     root.dataset.font       = changes.font.newValue;
+  if (changes.fontSize) root.style.fontSize     = changes.fontSize.newValue + 'px';
+  // Keep the toolbar theme-cycle button in sync
+  if (changes.theme) {
+    const themes = ['light', 'dark', 'sepia'];
+    const ti = themes.indexOf(changes.theme.newValue);
+    if (ti >= 0) {
+      const btn = document.getElementById('mdr-theme-btn');
+      if (btn) btn.dataset.ti = ti;
+    }
+  }
+});
 
 // ── Boot ───────────────────────────────────────────────────────────────────
 
