@@ -59,6 +59,46 @@
   --toc-bg:    #f0e9d9;
 }
 
+[data-theme="gray"] {
+  --bg:        #22272e;
+  --bg2:       #2d333b;
+  --bg3:       #373e47;
+  --border:    #444c56;
+  --text:      #adbac7;
+  --text2:     #768390;
+  --accent:    #539bf5;
+  --accent-bg: #1b3a5c;
+  --code-bg:   #2d333b;
+  --code-text: #adbac7;
+  --tb-bg:     #2d333b;
+  --tb-border: #444c56;
+  --sh-kw:     #f47067;
+  --sh-str:    #96d0ff;
+  --sh-num:    #6cb6ff;
+  --sh-cmt:    #768390;
+  --toc-bg:    #2d333b;
+}
+
+[data-theme="nord"] {
+  --bg:        #2e3440;
+  --bg2:       #3b4252;
+  --bg3:       #434c5e;
+  --border:    #4c566a;
+  --text:      #d8dee9;
+  --text2:     #81a1c1;
+  --accent:    #88c0d0;
+  --accent-bg: #2e3f52;
+  --code-bg:   #3b4252;
+  --code-text: #d8dee9;
+  --tb-bg:     #3b4252;
+  --tb-border: #4c566a;
+  --sh-kw:     #81a1c1;
+  --sh-str:    #a3be8c;
+  --sh-num:    #b48ead;
+  --sh-cmt:    #616e88;
+  --toc-bg:    #3b4252;
+}
+
 /* ── Font variants ── */
 [data-font="serif"]  { font-family: Georgia, 'Times New Roman', serif; }
 [data-font="mono"]   { font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace; }

@@ -154,7 +154,7 @@ async function render() {
   document.body.style.margin = '0';
 
   // Wire up controls from the content-script context (has chrome.storage access)
-  const themes = ['light', 'dark', 'sepia'];
+  const themes = ['light', 'dark', 'sepia', 'gray', 'nord'];
   const themeBtn = document.getElementById('mdr-theme-btn');
   themeBtn.dataset.ti = String(Math.max(0, themes.indexOf(theme)));
 
@@ -198,7 +198,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes.fontSize) root.style.fontSize     = changes.fontSize.newValue + 'px';
   // Keep the toolbar theme-cycle button in sync
   if (changes.theme) {
-    const themes = ['light', 'dark', 'sepia'];
+    const themes = ['light', 'dark', 'sepia', 'gray', 'nord'];
     const ti = themes.indexOf(changes.theme.newValue);
     if (ti >= 0) {
       const btn = document.getElementById('mdr-theme-btn');
