@@ -529,6 +529,30 @@ document.getElementById('size-up').addEventListener('click', () => {
   if (book) goToChapter(chapterIdx);
 });
 
+// ── Load from URL (intercepted download or ?src= param) ───────────────────
+
+async function loadFromUrl(url) {
+  const loading  = document.getElementById('loading');
+  const dropZone = document.getElementById('drop-zone');
+  loading.hidden  = false;
+  dropZone.hidden = true;
+
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const blob = await resp.blob();
+    const filename = decodeURIComponent(url.split('/').pop().split('?')[0]) || 'book.epub';
+    await openBook(new File([blob], filename, { type: 'application/epub+zip' }));
+  } catch (e) {
+    loading.hidden  = true;
+    dropZone.hidden = false;
+    document.querySelector('.drop-title').textContent = 'Could not auto-load file';
+    document.querySelector('.drop-hint').innerHTML =
+      'Drag the <code>.epub</code> file here instead, or choose it below.';
+    document.querySelector('.drop-hint').title = e.message;
+  }
+}
+
 // ── Init ───────────────────────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -541,5 +565,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('size-label').textContent = settings.fontSize;
     document.getElementById('font-sel').value = settings.font;
     updateToolbar();
+
+    // If opened via intercepted download, fetch and open automatically
+    const src = new URLSearchParams(location.search).get('src');
+    if (src) loadFromUrl(src);
   });
 });

@@ -4,7 +4,10 @@
   "short_name": "EPUB Reader",
   "description": "Read EPUB ebooks with TOC, multiple themes, and recently read history.",
   "version": "1.0",
-  "permissions": ["storage", "tabs"],
+  "permissions": ["storage", "tabs", "downloads"],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_popup": "popup.html",
     "default_title": "EPUB Reader",
