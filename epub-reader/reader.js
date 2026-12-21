@@ -274,7 +274,11 @@ function imgMime(path) {
 // ── Load EPUB ──────────────────────────────────────────────────────────────
 
 async function loadEpub(file) {
-  const zip = await JSZip.loadAsync(file);
+  const zip = await Promise.race([
+    JSZip.loadAsync(file),
+    new Promise((_, rej) => setTimeout(() =>
+      rej(new Error('Timed out reading ZIP — file may be too large or corrupt')), 30000)),
+  ]);
 
   const containerFile = zip.file('META-INF/container.xml');
   if (!containerFile) throw new Error('Not a valid EPUB (missing META-INF/container.xml)');
@@ -426,11 +430,17 @@ function wireIframeClicks(frame) {
 
 // ── Open book ──────────────────────────────────────────────────────────────
 
+function setLoadingText(msg) {
+  const el = document.querySelector('.loading-text');
+  if (el) el.textContent = msg;
+}
+
 async function openBook(file) {
   const loading  = document.getElementById('loading');
   const dropZone = document.getElementById('drop-zone');
   loading.hidden  = false;
   dropZone.hidden = true;
+  setLoadingText('Parsing EPUB…');
 
   try {
     book = await loadEpub(file);
@@ -454,6 +464,7 @@ async function openBook(file) {
       new Promise(r => setTimeout(() => r(0), 3000)),
     ]);
     chapterIdx = Math.min(saved, book.spine.length - 1);
+    setLoadingText(`Loading chapter ${chapterIdx + 1} of ${book.spine.length}…`);
     await goToChapter(chapterIdx);
   } catch (e) {
     console.error('[epub-reader] openBook post-load error:', e);
