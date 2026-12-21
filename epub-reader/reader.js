@@ -220,22 +220,27 @@ async function buildChapterHtml(zip, path) {
   const isXhtml = /xhtml|xml/.test(path.split('.').pop());
   const doc = new DOMParser().parseFromString(raw, isXhtml ? 'application/xhtml+xml' : 'text/html');
 
-  // Replace image sources with blob: URLs (avoids base64-encoding large images)
-  for (const img of [...doc.querySelectorAll('img, image')]) {
+  // Replace image sources with blob: URLs — process all images in parallel
+  const imgEls = [...doc.querySelectorAll('img, image')].filter(img => {
     const src = img.getAttribute('src')
       || img.getAttributeNS('http://www.w3.org/1999/xlink', 'href')
       || img.getAttribute('href') || '';
-    if (src && !src.startsWith('data:') && !src.startsWith('blob:')) {
-      const resolved = resolvePath(chDir, src.split('?')[0].split('#')[0]);
-      const f = zip.file(resolved);
-      if (f) {
-        const bytes = await f.async('uint8array');
-        const blobUrl = URL.createObjectURL(new Blob([bytes], { type: imgMime(resolved) }));
-        _chapterBlobs.push(blobUrl);
-        img.setAttribute('src', blobUrl);
-      }
+    return src && !src.startsWith('data:') && !src.startsWith('blob:');
+  });
+
+  await Promise.all(imgEls.map(async img => {
+    const src = img.getAttribute('src')
+      || img.getAttributeNS('http://www.w3.org/1999/xlink', 'href')
+      || img.getAttribute('href') || '';
+    const resolved = resolvePath(chDir, src.split('?')[0].split('#')[0]);
+    const f = zip.file(resolved);
+    if (f) {
+      const bytes = await f.async('uint8array');
+      const blobUrl = URL.createObjectURL(new Blob([bytes], { type: imgMime(resolved) }));
+      _chapterBlobs.push(blobUrl);
+      img.setAttribute('src', blobUrl);
     }
-  }
+  }));
 
   // Inline stylesheets
   for (const link of [...doc.querySelectorAll('link[rel="stylesheet"]')]) {
@@ -355,8 +360,17 @@ async function goToChapter(idx, anchor) {
   updateToolbar();
   highlightToc();
 
+  const timeout = setTimeout(() => {
+    if (!loading.hidden) {
+      loading.hidden = true;
+      frame.srcdoc = `<html><body style="font-family:sans-serif;padding:2em;color:red"><b>Timed out</b> loading chapter ${idx + 1}. Try the next chapter.</body></html>`;
+      frame.hidden = false;
+    }
+  }, 30000);
+
   try {
     const html = await buildChapterHtml(book.zip, book.spine[idx].path);
+    clearTimeout(timeout);
     frame.srcdoc = html;
     frame.hidden = false;
     loading.hidden = true;
@@ -368,6 +382,7 @@ async function goToChapter(idx, anchor) {
     }, { once: true });
 
   } catch (e) {
+    clearTimeout(timeout);
     loading.hidden = true;
     frame.srcdoc = `<html><body style="font-family:sans-serif;padding:2em;color:red"><b>Error loading chapter:</b> ${e.message}</body></html>`;
     frame.hidden = false;
@@ -431,9 +446,23 @@ async function openBook(file) {
   document.title = book.metadata.title + ' — EPUB Reader';
   buildTocPanel();
 
-  const saved = await getSavedChapter(book.metadata.title, book.metadata.author);
-  chapterIdx = Math.min(saved, book.spine.length - 1);
-  await goToChapter(chapterIdx);
+  try {
+    // Race getSavedChapter against a 3-second timeout so a stalled storage
+    // callback can't leave the spinner up forever.
+    const saved = await Promise.race([
+      getSavedChapter(book.metadata.title, book.metadata.author),
+      new Promise(r => setTimeout(() => r(0), 3000)),
+    ]);
+    chapterIdx = Math.min(saved, book.spine.length - 1);
+    await goToChapter(chapterIdx);
+  } catch (e) {
+    console.error('[epub-reader] openBook post-load error:', e);
+    loading.hidden  = true;
+    dropZone.hidden = false;
+    document.querySelector('.drop-title').textContent = 'Could not render chapter';
+    document.querySelector('.drop-hint').textContent  = String(e?.message || e);
+    return;
+  }
 
   saveRecent(book.metadata, file.name, chapterIdx);
 }
