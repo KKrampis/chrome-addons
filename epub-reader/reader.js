@@ -197,9 +197,20 @@ span, div, section, article, aside, main, header, footer, nav {
 `;
 }
 
-// ── Chapter building: inline all external resources ────────────────────────
+// ── Blob URL cache (revoked on chapter change) ─────────────────────────────
+
+let _chapterBlobs = [];
+
+function revokeChapterBlobs() {
+  _chapterBlobs.forEach(u => URL.revokeObjectURL(u));
+  _chapterBlobs = [];
+}
+
+// ── Chapter building: inline CSS, use blob URLs for images ─────────────────
 
 async function buildChapterHtml(zip, path) {
+  revokeChapterBlobs();
+
   const file = zip.file(path);
   if (!file) return `<html><body><p style="color:red">Chapter not found: ${path}</p></body></html>`;
 
@@ -209,18 +220,19 @@ async function buildChapterHtml(zip, path) {
   const isXhtml = /xhtml|xml/.test(path.split('.').pop());
   const doc = new DOMParser().parseFromString(raw, isXhtml ? 'application/xhtml+xml' : 'text/html');
 
-  // Inline images
+  // Replace image sources with blob: URLs (avoids base64-encoding large images)
   for (const img of [...doc.querySelectorAll('img, image')]) {
     const src = img.getAttribute('src')
       || img.getAttributeNS('http://www.w3.org/1999/xlink', 'href')
       || img.getAttribute('href') || '';
-    if (src && !src.startsWith('data:')) {
+    if (src && !src.startsWith('data:') && !src.startsWith('blob:')) {
       const resolved = resolvePath(chDir, src.split('?')[0].split('#')[0]);
       const f = zip.file(resolved);
       if (f) {
-        const b64 = await f.async('base64');
-        const mime = imgMime(resolved);
-        img.setAttribute('src', `data:${mime};base64,${b64}`);
+        const bytes = await f.async('uint8array');
+        const blobUrl = URL.createObjectURL(new Blob([bytes], { type: imgMime(resolved) }));
+        _chapterBlobs.push(blobUrl);
+        img.setAttribute('src', blobUrl);
       }
     }
   }
@@ -585,8 +597,17 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('font-sel').value = settings.font;
     updateToolbar();
 
-    // If opened via intercepted download, load from IndexedDB key set by background.js
-    const bookKey = new URLSearchParams(location.search).get('bookKey');
-    if (bookKey) loadFromBookKey(bookKey);
+    const params  = new URLSearchParams(location.search);
+    const bookKey = params.get('bookKey');
+    const hint    = params.get('hint');
+
+    if (bookKey) {
+      loadFromBookKey(bookKey);
+    } else if (hint) {
+      // Local file — service workers can't fetch file:// URLs; ask user to drop it
+      document.querySelector('.drop-title').textContent = 'Drop the file to open it';
+      document.querySelector('.drop-hint').innerHTML =
+        `Drag <code>${hint}</code> here, or click Choose file…`;
+    }
   });
 });

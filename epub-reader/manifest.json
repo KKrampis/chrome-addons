@@ -5,6 +5,7 @@
   "description": "Read EPUB ebooks with TOC, multiple themes, and recently read history.",
   "version": "1.0",
   "permissions": ["storage", "tabs", "downloads"],
+  "host_permissions": ["http://*/*", "https://*/*"],
   "background": {
     "service_worker": "background.js"
   },

@@ -37,6 +37,13 @@ chrome.downloads.onCreated.addListener(async (item) => {
   try { await chrome.downloads.cancel(item.id); } catch {}
   try { await chrome.downloads.erase({ id: item.id }); } catch {}
 
+  // Service workers cannot fetch file:// URLs — open the drop zone directly
+  if (item.url.startsWith('file://')) {
+    const filename = item.url.split('/').pop().split('?')[0];
+    chrome.tabs.create({ url: chrome.runtime.getURL('reader.html') + '?hint=' + encodeURIComponent(decodeURIComponent(filename)) });
+    return;
+  }
+
   const key = 'epub_' + Date.now() + '_' + item.id;
 
   try {
@@ -46,7 +53,7 @@ chrome.downloads.onCreated.addListener(async (item) => {
     await storeBuffer(key, buffer, item.url);
     chrome.tabs.create({ url: chrome.runtime.getURL('reader.html') + '?bookKey=' + key });
   } catch {
-    // Fetch failed (e.g. file access not granted) — open reader for manual drop
+    // Fetch failed — open reader for manual drop
     chrome.tabs.create({ url: chrome.runtime.getURL('reader.html') });
   }
 });
