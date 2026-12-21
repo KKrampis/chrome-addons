@@ -4,7 +4,7 @@
   "short_name": "Markdown Reader",
   "description": "Renders .md and .markdown files as beautifully formatted pages with syntax highlighting, TOC, and light/dark themes.",
   "version": "1.0",
-  "permissions": ["storage"],
+  "permissions": ["storage", "tabs"],
   "action": {
     "default_popup": "popup.html",
     "default_title": "Markdown Reader",

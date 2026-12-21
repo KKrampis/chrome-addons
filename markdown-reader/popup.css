@@ -1,7 +1,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  width: 240px;
+  width: 260px;
   background: #12161f;
   color: #c8d4e8;
   font: 13px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -94,6 +94,67 @@ input[type="range"]::-webkit-slider-thumb {
 input[type="range"]::-webkit-slider-thumb:hover {
   background: #79c0ff;
   transform: scale(1.15);
+}
+
+/* ── Recently read ── */
+.recent-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.clear-btn {
+  font-size: 10px;
+  color: #445570;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 1px 5px;
+  border-radius: 3px;
+  line-height: 1.6;
+}
+.clear-btn:hover { color: #c8d4e8; background: #1a2130; }
+
+.recent-list {
+  max-height: 170px;
+  overflow-y: auto;
+  margin: 0 -4px;
+}
+.recent-list::-webkit-scrollbar { width: 3px; }
+.recent-list::-webkit-scrollbar-thumb { background: #2a3650; border-radius: 3px; }
+
+.recent-item {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  gap: 1px;
+  transition: background 0.12s;
+}
+.recent-item:hover { background: #1a2130; }
+
+.recent-name {
+  font-size: 11.5px;
+  color: #c8d4e8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-sub {
+  font-size: 10px;
+  color: #445570;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-empty {
+  font-size: 11px;
+  color: #445570;
+  padding: 6px 8px;
 }
 
 .tip {
