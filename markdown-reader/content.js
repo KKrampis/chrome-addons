@@ -154,13 +154,6 @@ async function render() {
   `;
   document.body.style.margin = '0';
 
-  // Record this file in recently-read list (stored locally, max 20)
-  chrome.storage.local.get(['recent'], ({ recent = [] }) => {
-    const entry = { url: window.location.href, title: filename, ts: Date.now() };
-    const updated = [entry, ...recent.filter(r => r.url !== entry.url)].slice(0, 20);
-    chrome.storage.local.set({ recent: updated });
-  });
-
   // Wire up controls from the content-script context (has chrome.storage access)
   const themes = ['light', 'dark', 'sepia', 'gray', 'nord'];
   const themeBtn = document.getElementById('mdr-theme-btn');
