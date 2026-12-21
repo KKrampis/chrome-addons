@@ -408,9 +408,8 @@ async function openBook(file) {
   try {
     book = await loadEpub(file);
   } catch (e) {
-    loading.hidden  = false;
+    loading.hidden  = true;
     dropZone.hidden = false;
-    // show error in drop zone
     document.querySelector('.drop-title').textContent = 'Could not open file';
     document.querySelector('.drop-hint').textContent = e.message;
     return;
@@ -529,27 +528,47 @@ document.getElementById('size-up').addEventListener('click', () => {
   if (book) goToChapter(chapterIdx);
 });
 
-// ── Load from URL (intercepted download or ?src= param) ───────────────────
+// ── IndexedDB helpers (shared with background service worker) ─────────────
 
-async function loadFromUrl(url) {
+function openDb() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open('epub-reader-db', 1);
+    req.onupgradeneeded = e => e.target.result.createObjectStore('pending');
+    req.onsuccess = e => res(e.target.result);
+    req.onerror   = () => rej(req.error);
+  });
+}
+
+// ── Load book fetched by background service worker ─────────────────────────
+
+async function loadFromBookKey(key) {
   const loading  = document.getElementById('loading');
   const dropZone = document.getElementById('drop-zone');
   loading.hidden  = false;
   dropZone.hidden = true;
 
   try {
-    const resp = await fetch(url);
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const blob = await resp.blob();
-    const filename = decodeURIComponent(url.split('/').pop().split('?')[0]) || 'book.epub';
-    await openBook(new File([blob], filename, { type: 'application/epub+zip' }));
+    const db = await openDb();
+    const data = await new Promise((res, rej) => {
+      const tx  = db.transaction('pending', 'readwrite');
+      const req = tx.objectStore('pending').get(key);
+      req.onsuccess = e => {
+        tx.objectStore('pending').delete(key); // consume immediately
+        res(e.target.result);
+      };
+      req.onerror = () => rej(req.error);
+    });
+
+    if (!data?.buffer) throw new Error('Book data missing — try re-opening the file.');
+    const filename = decodeURIComponent((data.url || '').split('/').pop().split('?')[0]) || 'book.epub';
+    await openBook(new File([data.buffer], filename, { type: 'application/epub+zip' }));
+
   } catch (e) {
     loading.hidden  = true;
     dropZone.hidden = false;
-    document.querySelector('.drop-title').textContent = 'Could not auto-load file';
+    document.querySelector('.drop-title').textContent = 'Could not load book';
     document.querySelector('.drop-hint').innerHTML =
-      'Drag the <code>.epub</code> file here instead, or choose it below.';
-    document.querySelector('.drop-hint').title = e.message;
+      'Drag the <code>.epub</code> file here to open it manually.';
   }
 }
 
@@ -566,8 +585,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('font-sel').value = settings.font;
     updateToolbar();
 
-    // If opened via intercepted download, fetch and open automatically
-    const src = new URLSearchParams(location.search).get('src');
-    if (src) loadFromUrl(src);
+    // If opened via intercepted download, load from IndexedDB key set by background.js
+    const bookKey = new URLSearchParams(location.search).get('bookKey');
+    if (bookKey) loadFromBookKey(bookKey);
   });
 });
