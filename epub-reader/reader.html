@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EPUB Reader</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+
+<div id="toolbar">
+  <button id="toc-btn"  class="tbtn" title="Toggle contents">≡</button>
+  <div id="book-info">
+    <span id="book-title">EPUB Reader</span>
+  </div>
+  <div id="nav-controls">
+    <button id="prev-btn" class="tbtn" title="Previous chapter" disabled>◀</button>
+    <span id="ch-info">—</span>
+    <button id="next-btn" class="tbtn" title="Next chapter" disabled>▶</button>
+  </div>
+  <div id="settings-controls">
+    <button id="theme-btn" class="tbtn" title="Cycle theme">◑</button>
+    <select id="font-sel" title="Font family">
+      <option value="sans">Sans</option>
+      <option value="serif">Serif</option>
+      <option value="mono">Mono</option>
+    </select>
+    <button id="size-down" class="tbtn" title="Smaller text">A−</button>
+    <span id="size-label">16</span>
+    <button id="size-up" class="tbtn" title="Larger text">A+</button>
+  </div>
+</div>
+
+<div id="layout">
+  <nav id="toc-panel" class="toc-hidden">
+    <div class="toc-header">Contents</div>
+    <ul id="toc-list"></ul>
+  </nav>
+
+  <div id="main">
+    <div id="drop-zone">
+      <div class="drop-inner">
+        <div class="drop-icon">📖</div>
+        <div class="drop-title">Open an EPUB book</div>
+        <div class="drop-hint">Drag &amp; drop an <code>.epub</code> file here, or</div>
+        <button id="pick-btn" class="pick-btn">Choose file…</button>
+        <input type="file" id="file-input" accept=".epub" hidden>
+      </div>
+    </div>
+    <div id="loading" hidden>
+      <div class="spinner"></div>
+      <div class="loading-text">Loading…</div>
+    </div>
+    <iframe id="chapter-frame" sandbox="allow-same-origin" hidden></iframe>
+  </div>
+</div>
+
+<script src="libs/jszip.min.js"></script>
+<script src="reader.js"></script>
+</body>
+</html>

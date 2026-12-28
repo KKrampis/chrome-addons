@@ -1,0 +1,92 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  width: 260px;
+  background: #12161f;
+  color: #c8d4e8;
+  font: 13px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  padding: 14px;
+  user-select: none;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #232c3d;
+}
+
+.logo { font-size: 18px; }
+.title { font-size: 14px; font-weight: 600; color: #e6edf3; }
+
+.open-btn {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 14px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  background: #0d2241;
+  border: 1px solid #1e4080;
+  border-radius: 7px;
+  color: #58a6ff;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s;
+}
+.open-btn:hover { background: #102a55; border-color: #2a5aa0; }
+
+.section { }
+
+.field-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6b87b4;
+  margin-bottom: 6px;
+}
+
+.recent-list {
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 0 -4px;
+}
+.recent-list::-webkit-scrollbar { width: 3px; }
+.recent-list::-webkit-scrollbar-thumb { background: #2a3650; border-radius: 3px; }
+
+.recent-item {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  gap: 2px;
+  transition: background 0.12s;
+}
+.recent-item:hover { background: #1a2130; }
+
+.recent-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: #c8d4e8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-meta {
+  font-size: 10px;
+  color: #445570;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.empty {
+  font-size: 11px;
+  color: #445570;
+  padding: 6px 8px;
+}
