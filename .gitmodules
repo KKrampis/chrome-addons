@@ -4,6 +4,7 @@
 [submodule "ReaDark"]
 	path = ReaDark
 	url = https://github.com/KKrampis/ReaDark.git
+	branch = master
 [submodule "zotero-connectors"]
 	path = zotero-connectors
 	url = https://github.com/zotero/zotero-connectors
@@ -19,9 +20,12 @@
 [submodule "tabvault"]
 	path = tabvault
 	url = https://github.com/KKrampis/tabvault.git
+	branch = main
 [submodule "bookmarkvault"]
 	path = bookmarkvault
 	url = https://github.com/KKrampis/bookmarkvault.git
+	branch = main
 [submodule "vimdf"]
 	path = vimdf
 	url = https://github.com/KKrampis/vimdf
+	branch = main

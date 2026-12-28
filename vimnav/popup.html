@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vimnav</title>
+<link rel="stylesheet" href="page.css">
+<style>
+  body { width: 300px; padding: 14px 16px; }
+  header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  header img { width: 20px; height: 20px; }
+  .host { font-weight: 600; word-break: break-all; margin-bottom: 8px; }
+  .toggle { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; }
+</style>
+</head>
+<body>
+  <header><img src="icons/32.png" alt=""><h2>Vimnav</h2></header>
+  <div class="host" id="host"></div>
+  <label class="toggle" id="toggleRow"><input type="checkbox" id="enabled"> Enabled on this site</label>
+  <p class="hint" id="note">Press <kbd>?</kbd> on a page to see all shortcuts.</p>
+  <div class="row"><button id="options">Options</button></div>
+  <script src="commands.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
